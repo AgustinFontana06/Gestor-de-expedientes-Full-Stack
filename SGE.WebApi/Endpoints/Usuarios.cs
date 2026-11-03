@@ -2,7 +2,9 @@ using SGE.Aplicacion.Usuarios.Login;
 using SGE.Aplicacion.Usuarios.Modificar;
 using SGE.Aplicacion.Usuarios.Admin;
 using SGE.Aplicacion.Usuarios.Registrar;
+using SGE.Aplicacion.Usuarios.Obtener;
 using SGE.Dominio.Permisos;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace SGE.WebApi.Endpoints;
@@ -37,6 +39,13 @@ public static class UsuariosEndpoints
             return Results.Ok(response);
         }).RequireAuthorization();
 
+        grupo.MapGet("/me", ([FromServices] ObtenerMisDatosUseCase useCase, ClaimsPrincipal user) =>
+        {
+            var idUsuario = Guid.Parse(user.FindFirst("ID")!.Value);
+            var response = useCase.Ejecutar(new ObtenerMisDatosRequest(idUsuario));
+            return Results.Ok(response);
+        }).RequireAuthorization();
+
         //---- METODOS ADMIN ----
         var admin = grupo.MapGroup("/admin").WithTags("Usuarios Admin").RequireAuthorization();
 
@@ -46,6 +55,15 @@ public static class UsuariosEndpoints
             var userIdString = user.FindFirst("ID")?.Value;
             var idUsuario = Guid.Parse(userIdString!);
             var response = useCase.Ejecutar(new ListarUsuariosRequest(idUsuario));
+            return Results.Ok(response);
+        }).RequireAuthorization();
+
+        // GET /usuarios/admin/{id}
+        admin.MapGet("/{id}", (Guid id, ClaimsPrincipal user, [FromServices] ObtenerUsuarioPorIdUseCase useCase) =>
+        {
+            var userIdString = user.FindFirst("ID")?.Value;
+            var idUsuario = Guid.Parse(userIdString!);
+            var response = useCase.Ejecutar(new ObtenerUsuarioPorIdRequest(idUsuario, id));
             return Results.Ok(response);
         }).RequireAuthorization();
 

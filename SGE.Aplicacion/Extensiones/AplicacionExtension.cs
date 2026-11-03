@@ -12,7 +12,8 @@ using SGE.Aplicacion.Tramites;
 using SGE.Aplicacion.Usuarios.Registrar;
 using SGE.Aplicacion.Usuarios.Login;
 using SGE.Aplicacion.Usuarios.Modificar;
-using SGE.Aplicacion.Usuarios.Admin;
+using SGE.Aplicacion.Usuarios.Admin; 
+using SGE.Aplicacion.Usuarios.Obtener;
 using SGE.Aplicacion.Abstracciones;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
@@ -47,12 +48,15 @@ public static class AplicacionExtension
         services.AddScoped<RegistrarUsuarioUseCase>();
         services.AddScoped<LoginUsuarioUseCase>();
         services.AddScoped<ModificarMisDatosUseCase>();
+        services.AddScoped<ObtenerMisDatosUseCase>();
+        
 
         //admin
         services.AddScoped<ListarUsuariosUseCase>();
         services.AddScoped<EliminarUsuarioUseCase>();
         services.AddScoped<AgregarPermisosUsuarioUseCase>();
         services.AddScoped<EliminarPermisosUsuarioUseCase>();
+        services.AddScoped<ObtenerUsuarioPorIdUseCase>();
 
         return services;
     }

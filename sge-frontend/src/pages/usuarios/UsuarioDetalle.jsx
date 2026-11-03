@@ -1,9 +1,10 @@
 import Button from "../../components/Button";
 import Input from "../../components/Input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { eliminarUsuario } from "../../services/usuarioService";
 import { agregarPermisos, eliminarPermisos } from "../../services/usuarioService";
+import { obtenerUsuarioPorId } from "../../services/usuarioService";
 
 function UsuarioDetalle(){
 
@@ -11,12 +12,14 @@ function UsuarioDetalle(){
 
     const [permisosAgregar, setPermisosAgregar] = useState([]);
     const [permisosEliminar, setPermisosEliminar] = useState([]);
+    const [usuario, setUsuario] = useState(null);
+    const [mensaje, setMensaje] = useState(null);
     const navigate = useNavigate();
 
     const listaPermisos = [
         "ExpedienteAlta",
         "ExpedienteBaja",
-        "ExpedienteModificar",
+        "ExpedienteModificacion",
         "TramiteAlta",
         "TramiteBaja",
         "TramiteModificacion"
@@ -41,7 +44,7 @@ function UsuarioDetalle(){
 
     async function handleAgregarPermisos(){
         if(permisosAgregar.length == 0){
-            alert("Selecciona al menos un permiso para agregar");
+            setMensaje({ tipo: "error", texto: error.message });
             return;
         }
 
@@ -87,11 +90,40 @@ function UsuarioDetalle(){
         }
     }
 
+
+    useEffect(() => {
+        async function cargarUsuario() {
+            try {
+                const response = await obtenerUsuarioPorId(id);
+                console.log(response);
+                setUsuario(response);
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        cargarUsuario();
+    }, [id]);
+
+    if(!usuario) return <p>Cargando usuario...</p>
+
     return(
         <>
-            
+            {mensaje && (
+                <div className={`notificacion ${mensaje.tipo}`}>
+                    {mensaje.texto}
+                </div>
+            )}
+
             <div className="usuario-container">
                 <h1>Detalle del usuario</h1>
+                <div className="usuario-info">
+                    <p><strong>Nombre:</strong> {usuario.nombre}</p>
+                    <p><strong>Email:</strong> {usuario.email}</p>
+                    <p><strong>Administrador:</strong> {usuario.esAdministrador ? "Sí" : "No"}</p>
+                    <p><strong>Permisos actuales:</strong> {usuario.permisos?.join(", ") || "Ninguno"}</p>
+                </div>
+
                 <Button texto="Eliminar usuario" onClick={() => handleEliminarUsuario(id)}></Button>
 
 

@@ -6,18 +6,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { modificarTramite} from "../../services/tramiteService";
 
 function ModificarTramite(){
-
     const navigate = useNavigate();
-
     const { id } = useParams();
-
     const[contenido, setContenido] = useState("");
-
 
     async function handleModificar(){
         try{
             await modificarTramite(id, contenido);
-
             navigate(`/tramites/${id}`);
         } catch (error){
             alert(error.message);

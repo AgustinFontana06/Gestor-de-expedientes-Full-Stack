@@ -10,7 +10,6 @@ import { login } from "../services/authService";
 function Login(){
 
     const navigate = useNavigate();
-
     //se crean los estados para almacenar los valores con value y onChange
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -24,14 +23,12 @@ function Login(){
     async function handleLogin(){
         try{
             const respuesta = await login(email, password);
-            console.log(respuesta.token);
             localStorage.setItem("token", respuesta.token);
 
             const payload = JSON.parse(
                 atob(respuesta.token.split(".")[1])
             );
 
-            console.log(payload);
             localStorage.setItem("nombre", payload.nombre);
 
             navigate("/dashboard");

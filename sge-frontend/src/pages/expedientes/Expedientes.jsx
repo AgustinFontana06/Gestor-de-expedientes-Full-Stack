@@ -2,25 +2,28 @@ import { useEffect, useState } from "react";
 import { obtenerExpedientes } from "../../services/expedienteService";
 import { useNavigate } from "react-router-dom";
 import { agregarExpediente } from "../../services/expedienteService";
+import useFetch from "../../hooks/useFetch";
 import  Button  from "../../components/Button";
 import Input from "../../components/Input";
 import "./Expedientes.css";
 
 function Expedientes() {
-
     const navigate = useNavigate();
-
-    const[expedientes, setExpedientes] = useState([]);
     const[caratula, setCaratula] = useState("");
+    const {data, loading, error} = useFetch(obtenerExpedientes);
+    const[expedientes, setExpedientes] = useState([]);
+
+    useEffect(() => {
+        if(data?.expedientes) {
+            setExpedientes(data.expedientes);
+        }
+    }, [data]);
 
     async function handleAgregarExpediente(){
         try{
             await agregarExpediente(caratula);  
-            
             const respuesta = await obtenerExpedientes();
-
             setExpedientes(respuesta.expedientes);
-
             setCaratula("");
         }
         catch(error){
@@ -32,25 +35,8 @@ function Expedientes() {
         navigate(`/expedientes/${id}`);
     }
 
-    //en el instante que se monta el componente (o sea que se muestra) se activa el use effect
-    useEffect(() => {
-        
-        async function cargarExpedientes() {
-
-            try{
-
-                const response = await obtenerExpedientes();
-                
-                //actualiza el estado de vacio a los elementos que encontro
-                setExpedientes(response.expedientes);
-            } catch (error){
-                alert(error.message);
-            }
-        }
-
-        //llama a la funcion
-        cargarExpedientes();
-    }, []);
+    if (loading) return <p>Cargando...</p>;
+    if (error) return <p>Error: {error}</p>;
 
     return(
         <>
@@ -67,42 +53,31 @@ function Expedientes() {
             </thead>
 
             <tbody>
-
                 {expedientes.map(expediente => (
-
                     <tr key={expediente.id}>
-
                         <td>
                             {expediente.caratula}
                         </td>
-
                         <td>
                             {expediente.estado}
                         </td>
-
                         <td>
                             {new Date(expediente.fechaCreacion).toLocaleDateString()}
                         </td>
-
                         <td>
                             {new Date(expediente.fechaUltimaModificacion).toLocaleDateString()}
                         </td>
-
                         <td>
                             <button onClick={() => handleVerExpediente(expediente.id)}>Ver</button>
                         </td>
-
                     </tr>
-
                 ))}
-
             </tbody>
-
         </table>
 
         <div className="inputs">
-        <h2>Caratula</h2><Input className="input" value={caratula} onChange={(e) => setCaratula(e.target.value)}></Input>        </div>
-        <Button className="agregar-expediente" texto="Agregar Expediente" onClick={handleAgregarExpediente}></Button>
+            <h2>Caratula</h2><Input className="input" value={caratula} onChange={(e) => setCaratula(e.target.value)}></Input>        </div>
+            <Button className="agregar-expediente" texto="Agregar Expediente" onClick={handleAgregarExpediente}></Button>
         </>
     )
 }

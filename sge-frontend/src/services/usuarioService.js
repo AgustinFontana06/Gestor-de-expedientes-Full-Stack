@@ -58,6 +58,11 @@ export async function eliminarUsuario(id){
         },
         true
     )
+
+    if (!response.ok){
+        const data = await response.json();
+        throw new Error(data.detail || "Error al eliminar usuario");
+    }
 }
 
 export async function agregarPermisos(id, permisos){
@@ -98,4 +103,32 @@ export async function eliminarPermisos(id, permisos) {
     }
 
     return await response.json();
+}
+
+export async function obtenerUsuarioPorId(id){
+    const response = await apiFetch(`/usuarios/admin/${id}`, {
+        method: "GET"
+    }, true);
+
+    const data = await response.json(); 
+
+    if(!response.ok){
+        throw new Error(data.detail);
+    }
+
+    return data;
+}
+
+export async function obtenerMisDatos(){
+    const response = await apiFetch("/usuarios/me", {
+        method : "GET"
+    }, true);
+
+    const data = await response.json();
+
+    if(!response.ok){
+        throw new Error(data.detail);
+    }
+
+    return data;
 }

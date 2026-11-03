@@ -7,27 +7,19 @@ import { useNavigate, useParams } from "react-router-dom";
 import { modificarCaratula, cambiarEstado} from "../../services/expedienteService";
 
 function ModificarExpediente(){
-
     const navigate = useNavigate();
-
     const { id } = useParams();
-
     const[caratula, setCaratula] = useState("");
     const[estado, setEstado] = useState("");
 
-
     async function handleModificar(){
-        try{
-            
+        try{            
             if(caratula != ""){
                 await modificarCaratula(id, caratula);
             }
-            
             if(estado != ""){
                 await cambiarEstado(id, estado);
             }
-            
-
             navigate(`/expedientes/${id}`);
         } catch (error){
             alert(error.message);

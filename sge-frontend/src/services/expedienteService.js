@@ -24,8 +24,7 @@ export async function obtenerExpedientePorId(id) {
         `/expedientes/obtener-por-id/${id}`,
         {
             method: "GET"
-        },
-        true
+        }
     );
 
     const data = await response.json();

@@ -18,10 +18,17 @@ export async function apiFetch(endpoint, options = {}, requiereToken = false) {
         headers.Authorization = `Bearer ${token}`;
     }
 
-    //se crea el objeto fetch y lo envia al backend
-    return fetch(`${API_URL}${endpoint}`, {
-        //options se define como un objeto vacio si es q no se ingresa un parametro, para asi evitar errores a la hora de accederlo
+    const response = await fetch(`${API_URL}${endpoint}`,{
         ...options,
         headers
     });
+
+    if(response.status === 401){
+        localStorage.removeItem("token");
+        localStorage.removeItem("nombre");
+        window.location.href = "/login";
+        return;
+    }
+
+    return response;
 }

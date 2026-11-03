@@ -3,15 +3,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function Dashboard(){
-
     const navigate = useNavigate();
-
     const name = localStorage.getItem("nombre");
 
     return(
     <>
         <h1>Bienvenido, {name} </h1>
-
     </>
     );
 }

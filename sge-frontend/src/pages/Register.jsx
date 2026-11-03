@@ -8,7 +8,6 @@ import { register } from "../services/authService";
 function Register(){
 
     const navigate = useNavigate();
-
     //se crean los estados para almacenar los valores con value y onChange
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
