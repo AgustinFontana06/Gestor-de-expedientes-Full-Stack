@@ -61,8 +61,8 @@ function TramiteDetalle(){
                     )}
                 </div>                
             </div>
-            <Button texto="Modificar" onClick={() => handleModificarTramite()}></Button>
-            <Button texto="Eliminar" onClick={() => handleEliminarTramite()}></Button>
+            <Button className="btn-secondary" texto="Modificar" onClick={() => handleModificarTramite()}></Button>
+            <Button className="btn-danger" texto="Eliminar" onClick={() => handleEliminarTramite()}></Button>
             </>
     );
 }

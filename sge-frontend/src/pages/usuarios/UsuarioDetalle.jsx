@@ -5,6 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { eliminarUsuario } from "../../services/usuarioService";
 import { agregarPermisos, eliminarPermisos } from "../../services/usuarioService";
 import { obtenerUsuarioPorId } from "../../services/usuarioService";
+import "./UsuarioDetalle.css";
 
 function UsuarioDetalle(){
 

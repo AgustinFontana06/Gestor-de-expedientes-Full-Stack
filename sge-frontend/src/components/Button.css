@@ -1,8 +1,82 @@
-button {
+/* ============================================================
+   Botones
+   Base = botón primario. Variantes por className:
+     btn-secondary · btn-danger · btn-ghost
+   Ej: <Button className="btn-danger" texto="Eliminar" />
+   ============================================================ */
 
-    padding: 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 16px;
+button {
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  background: var(--primary-hover);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.btn-danger {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: #e3bdba;
+}
+
+.btn-danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+/* Botones dentro de tablas ("Ver"): compactos y discretos */
+td button {
+  padding: 6px 14px;
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--border-strong);
+  font-size: 0.875rem;
+}
+
+td button:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
 }

@@ -1,34 +1,25 @@
-table {
-    width: 90%;
-    margin: 30px auto;
-    border-collapse: collapse;
+/* ============================================================
+   Listado de expedientes
+   La tabla y los badges de estado se definen en index.css.
+   ============================================================ */
+
+/* Formulario "Carátula" para crear un expediente */
+.inputs {
+  margin-top: 32px;
 }
 
-th, td{
-    border: 1px solid #ccc;
-    padding: 12px;
-    text-align: left;
+.inputs h2 {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
-th{
-    font-weight: bold;
+.inputs .input {
+  max-width: 440px;
 }
 
-tr{
-    height: 45ph;
-}
-
-.agregar-expediente{
-    width: 150px;
-    margin-top: 10px;  
-}
-
-.inputs h2{
-    margin-top: 8px;
-}
-
-.input{
-    width: 100%;
-    max-width: 400px;
-    margin-top: 4px;
+.agregar-expediente {
+  display: block;
+  margin-top: 14px;
 }

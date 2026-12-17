@@ -1,6 +1,5 @@
 import { useState } from 'react' //hook de react, le agrega estado a un componente, y cuando el elemento cambia se renderiza
 import { Routes, Route } from "react-router-dom"
-import './App.css'
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";

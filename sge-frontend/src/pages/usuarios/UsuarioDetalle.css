@@ -1,0 +1,103 @@
+/* ============================================================
+   Detalle de usuario (administración)
+   NUEVO archivo: agregá  import "./UsuarioDetalle.css";  en UsuarioDetalle.jsx
+   ============================================================ */
+
+.usuario-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.usuario-container > h1 {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+}
+
+/* Tarjetas */
+.usuario-info,
+.agregar-permisos,
+.eliminar-permisos {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.usuario-info {
+  grid-column: 1 / -1;
+  padding: 12px 28px;
+}
+
+.agregar-permisos,
+.eliminar-permisos {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+}
+
+.usuario-container h3 {
+  margin: 0 0 10px;
+}
+
+/* Checkboxes de permisos */
+.usuario-container label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-heading);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.usuario-container label:hover {
+  background: var(--surface-alt);
+}
+
+.agregar-permisos button,
+.eliminar-permisos button {
+  align-self: flex-start;
+  margin-top: 16px;
+}
+
+/* "Eliminar permisos" es secundario (no destruye datos) */
+.eliminar-permisos button {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--border-strong);
+}
+
+.eliminar-permisos button:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* "Eliminar usuario": acción destructiva, va al final y alineada a la derecha */
+.usuario-container > button {
+  grid-column: 1 / -1;
+  justify-self: end;
+  order: 1;
+  background: var(--surface);
+  color: var(--danger);
+  border-color: #e3bdba;
+}
+
+.usuario-container > button:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .usuario-container {
+    grid-template-columns: 1fr;
+  }
+
+  .usuario-info {
+    padding: 12px 20px;
+  }
+}

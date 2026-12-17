@@ -1,25 +1,42 @@
+/* ============================================================
+   Login
+   La tarjeta (.login-card) se define en index.css.
+   ============================================================ */
+
 .login-container {
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  justify-content: center;
+  padding: max(40px, 14svh) 16px 12px;
 }
 
-.login-card {
-    width: 350px;
-    padding: 35px;
-    background-color: rgb(228, 220, 220);
-    border-radius: 10px;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+/* "Forgot password": segundo botón de la tarjeta, con aspecto de enlace */
+.login-card button:nth-of-type(2) {
+  padding: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }
 
-.login-card h1 {
-    text-align: center;
-    margin-bottom: 10px;
-    color : #000000;
-    font-family: 'Roboto Condensed', sans-serif;
-    font-size: 45px;
+.login-card button:nth-of-type(2):hover {
+  background: transparent;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* Botón "Register" que Login.jsx renderiza debajo de la tarjeta */
+/* (en Login.jsx queda justo debajo de la tarjeta) */
+.login-container + .register-container {
+  height: auto;
+  min-height: 0;
+  align-items: flex-start;
+  padding: 0 16px 32px;
+}
+
+.login-container + .register-container button {
+  background: transparent;
+  color: var(--primary);
+}
+
+.login-container + .register-container button:hover {
+  background: var(--primary-soft);
 }

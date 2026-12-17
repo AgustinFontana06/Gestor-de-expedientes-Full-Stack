@@ -19,7 +19,7 @@ function Navbar(){
                     return "";
                 }
                 }}>
-                Dashboard
+                Menu
             </NavLink>
 
             <NavLink to="/expedientes" className={({ isActive }) => isActive ? "activo" : ""}>

@@ -1,0 +1,57 @@
+/* ============================================================
+   Mi perfil
+   NUEVO archivo: agregá  import "./MiPerfil.css";  en MiPerfil.jsx
+   ============================================================ */
+
+.modificardatos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 520px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.modificardatos h2 {
+  margin: 0 0 4px;
+  font-size: 1.375rem;
+}
+
+.modificardatos > p {
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.modificardatos > p strong {
+  color: var(--text-heading);
+}
+
+.modificardatos button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* Cerrar sesión: discreto, separado de la tarjeta */
+.log-out {
+  max-width: 520px;
+  margin-top: 16px;
+}
+
+.log-out button {
+  background: transparent;
+  color: var(--danger);
+  border-color: #e3bdba;
+}
+
+.log-out button:hover {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border-color: var(--danger);
+}

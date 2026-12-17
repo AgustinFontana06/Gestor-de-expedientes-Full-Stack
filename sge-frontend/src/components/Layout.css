@@ -1,15 +1,22 @@
-.layout {
-    width: 100%;
-    min-height: 100vh;
+/* ============================================================
+   Layout de las páginas privadas (el <main> debajo del Navbar)
+   ============================================================ */
+
+main {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
 }
 
-.contenido {
-    width: 100%;
-    max-width: 1200px;
+/* Páginas cuyo título es un <h2> suelto (ej. Usuarios): se ve igual que un h1 */
+main > h2:first-child {
+  margin: 0 0 24px;
+  font-size: 1.625rem;
+}
 
-    margin: 0 auto;
-
-    padding: 30px 20px;
-
-    box-sizing: border-box;
+@media (max-width: 640px) {
+  main {
+    padding: 24px 16px 48px;
+  }
 }

@@ -1,0 +1,22 @@
+/* ============================================================
+   Detalle de trámite
+   Las filas etiqueta/valor se definen en index.css.
+   ============================================================ */
+
+.tramite-detalle > h1 {
+  margin: 0 0 24px;
+}
+
+/* Tarjeta: solo el contenedor externo (el markup tiene uno anidado) */
+.tramite-detalle > .container-tramite {
+  padding: 12px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Botones Modificar / Eliminar, que quedan sueltos debajo de la tarjeta */
+.tramite-detalle ~ button {
+  margin: 24px 12px 0 0;
+}

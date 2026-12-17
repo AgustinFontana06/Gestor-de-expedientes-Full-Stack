@@ -1,95 +1,335 @@
+/* ============================================================
+   Detalle de expediente + timeline de estados
+   ============================================================ */
+
 .expediente-detalle {
-    padding: 40px;
+  padding: 0;
 }
 
-.expediente-detalle h1{
-    padding-bottom: 50px
+.expediente-detalle > h1 {
+  margin: 0 0 24px;
 }
 
+/* Ficha de datos arriba, timeline abajo (ocupa todo el ancho para que
+   las etiquetas de los estados respiren) */
 .detalle-superior {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 60px;
-    margin-bottom: 60px;
-    width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
 }
 
-.container-expediente {
-    flex: 1;
-    min-width: 0;
+/* Tarjetas: solo el contenedor externo (el markup tiene uno anidado) */
+.detalle-superior > .container-expediente,
+.estado-expediente {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.container-expediente p {
-    margin: 20px 0;
+.detalle-superior > .container-expediente {
+  padding: 12px 28px;
 }
 
 .estado-expediente {
-    flex: 1;
-    min-width: 0;
-    padding: 20px;
+  padding: 24px 28px 8px;
 }
 
 .estado-expediente h2 {
-    margin-bottom: 50px;
-    text-align: center;
+  margin: 0 0 36px;
+  font-size: 1rem;
+  text-align: left;
 }
 
+/* ------------------------------------------------------------
+   Timeline
+   Estructura (no cambia): .timeline > .timeline-item + .timeline-line + ...
+   Estados:
+     .timeline-item.activo   -> paso alcanzado (punto verde con tilde)
+     el último .activo       -> paso actual (punto verde con halo)
+     .timeline-line.linea-activa -> tramo recorrido (se "pinta" de verde)
+   ------------------------------------------------------------ */
+
 .timeline {
-    display: flex;
-    align-items: flex-start;
-    width: 100%;
+  --dot: 22px;
+  --line: 4px;
+
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  /* espacio abajo y a los costados para las etiquetas */
+  padding: 0 52px 60px;
 }
 
 .timeline-item {
-    display: flex;
-    flex-direction: column;
-    flex: 0 0 auto;
-    align-items: center;
+  position: relative;
+  z-index: 1; /* los puntos quedan por encima de las líneas */
+  flex: 0 0 var(--dot);
+  width: var(--dot);
+  height: var(--dot);
 }
 
-.timeline-item span {
-    margin-top: 15px;
-    text-align: center;
-    font-size: 13px;
-}
-
+/* Punto */
 .timeline-dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background-color: #bdbdbd;
-    border: 3px solid #bdbdbd;
+  position: relative;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
 }
 
-.timeline-item.activo .timeline-dot{
-    background-color: #2eec71;
-    border-color: #2eec71;
+/* Tilde (aparece en los pasos completados) */
+.timeline-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -62%) rotate(45deg);
+  opacity: 0;
 }
 
+/* Etiqueta: centrada bajo el punto, sin afectar el largo de las líneas */
+.timeline-item span {
+  position: absolute;
+  top: calc(var(--dot) + 12px);
+  left: 50%;
+  width: 100px;
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Línea entre puntos */
 .timeline-line {
-    flex: 1;
-    height: 4px;
-    margin-top: 8px;
-    min-width: 20px;
-    background-color: #bdbdbd
+  position: relative;
+  flex: 1;
+  min-width: 24px;
+  height: var(--line);
+  margin: calc((var(--dot) - var(--line)) / 2) -3px 0;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
 }
 
-.timeline-line.linea-activa{
-    background-color: #2eec71;
+/* Relleno verde de la línea */
+.timeline-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--success);
+  transform: scaleX(0);
+  transform-origin: left center;
 }
+
+.timeline-line.linea-activa::after {
+  transform: scaleX(1);
+  animation: timeline-pintar 0.35s ease-out both;
+}
+
+/* Paso alcanzado */
+.timeline-item.activo .timeline-dot {
+  background: var(--success);
+  border-color: var(--success);
+  animation: timeline-activar 0.3s ease-out both;
+}
+
+.timeline-item.activo .timeline-dot::after {
+  animation: timeline-tilde 0.2s ease-out both;
+}
+
+.timeline-item.activo span {
+  color: var(--text-heading);
+}
+
+/* Paso actual = el último paso activo: halo suave y etiqueta destacada */
+.timeline-item.activo:not(:has(~ .timeline-item.activo)) .timeline-dot {
+  animation-name: timeline-activar-actual;
+}
+
+.timeline-item.activo:not(:has(~ .timeline-item.activo)) span {
+  color: var(--success-text);
+  font-weight: 600;
+}
+
+/* En el paso actual (si no es el último) el tilde se reemplaza por un punto blanco */
+.timeline-item.activo:not(:has(~ .timeline-item.activo)):not(:last-child) .timeline-dot::after {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+/* ---- Animación: la línea se va pintando de izquierda a derecha ---- */
+.timeline-item:nth-child(3) .timeline-dot,
+.timeline-item:nth-child(3) .timeline-dot::after { animation-delay: 0.4s; }
+.timeline-item:nth-child(5) .timeline-dot,
+.timeline-item:nth-child(5) .timeline-dot::after { animation-delay: 0.8s; }
+.timeline-item:nth-child(7) .timeline-dot,
+.timeline-item:nth-child(7) .timeline-dot::after { animation-delay: 1.2s; }
+.timeline-item:nth-child(9) .timeline-dot,
+.timeline-item:nth-child(9) .timeline-dot::after { animation-delay: 1.6s; }
+
+.timeline-line:nth-child(2)::after { animation-delay: 0.1s; }
+.timeline-line:nth-child(4)::after { animation-delay: 0.5s; }
+.timeline-line:nth-child(6)::after { animation-delay: 0.9s; }
+.timeline-line:nth-child(8)::after { animation-delay: 1.3s; }
+
+@keyframes timeline-pintar {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes timeline-pintar-vertical {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes timeline-activar {
+  from { background: var(--surface); border-color: var(--border-strong); }
+  to   { background: var(--success); border-color: var(--success); }
+}
+
+@keyframes timeline-activar-actual {
+  from { background: var(--surface); border-color: var(--border-strong); box-shadow: 0 0 0 0 transparent; }
+  to   { background: var(--success); border-color: var(--success); box-shadow: 0 0 0 5px var(--success-soft); }
+}
+
+@keyframes timeline-tilde {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline *,
+  .timeline *::after {
+    animation: none !important;
+  }
+
+  .timeline-item.activo .timeline-dot::after {
+    opacity: 1;
+  }
+
+  .timeline-item.activo:not(:has(~ .timeline-item.activo)) .timeline-dot {
+    box-shadow: 0 0 0 5px var(--success-soft);
+  }
+}
+
+/* ---- Pantallas chicas: timeline vertical ---- */
+@media (max-width: 640px) {
+  .estado-expediente {
+    padding: 20px 20px 24px;
+  }
+
+  .timeline {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 0 6px;
+  }
+
+  .timeline-item {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 14px;
+    width: auto;
+    height: auto;
+  }
+
+  .timeline-dot {
+    flex: 0 0 var(--dot);
+  }
+
+  .timeline-item span {
+    position: static;
+    width: auto;
+    transform: none;
+    text-align: left;
+    font-size: 0.9375rem;
+  }
+
+  .timeline-line {
+    flex: none;
+    width: var(--line);
+    height: 30px;
+    min-width: 0;
+    margin: -3px 0 -3px calc((var(--dot) - var(--line)) / 2);
+  }
+
+  .timeline-line::after {
+    transform: scaleY(0);
+    transform-origin: center top;
+  }
+
+  .timeline-line.linea-activa::after {
+    transform: scaleY(1);
+    animation-name: timeline-pintar-vertical;
+  }
+}
+
+/* ------------------------------------------------------------
+   Acciones, trámites y alta de trámite
+   ------------------------------------------------------------ */
 
 .acciones-expediente {
-    display: flex;
-    gap: 25px;
-    margin-bottom: 70px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 36px;
 }
 
 .tramites-container {
-    margin-top: 40px;
+  margin-top: 0;
 }
 
 .tramites-container h2 {
-    margin-bottom: 30px;
+  margin: 0 0 16px;
 }
 
+/* Mensaje "no tiene trámites" */
+.tramites-container > p {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+/* Formulario para agregar un trámite */
+.expediente-detalle .inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.expediente-detalle .inputs h2 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.expediente-detalle .inputs .input {
+  flex: 1 1 280px;
+  width: auto;
+  max-width: none;
+}

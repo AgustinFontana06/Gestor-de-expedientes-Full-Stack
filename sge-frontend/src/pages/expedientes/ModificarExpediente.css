@@ -1,0 +1,10 @@
+/* ============================================================
+   Modificar expediente (y Modificar trámite, que usa las mismas clases)
+   La tarjeta (.modificar-card) se define en index.css.
+   ============================================================ */
+
+.modificar-container {
+  display: flex;
+  justify-content: center;
+  padding-top: 24px;
+}

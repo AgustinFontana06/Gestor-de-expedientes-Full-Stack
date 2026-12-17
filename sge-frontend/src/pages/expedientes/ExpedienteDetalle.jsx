@@ -8,6 +8,7 @@ import  useFetch from "../../hooks/useFetch";
 import Button from "../../components/Button";
 import Input from "../../components/Input";
 import "./ExpedienteDetalle.css";
+import { ESTADOS, ETIQUETAS_ESTADO } from "../../utils/estados";
 
 function ExpedienteDetalle(){
 
@@ -15,13 +16,7 @@ function ExpedienteDetalle(){
     const navigate = useNavigate();
     const [contenido, setContenido] = useState("");
 
-    const estados = [
-        "RecienIniciado",
-        "ParaResolver",
-        "ConResolucion",
-        "EnNotificacion",
-        "Finalizado"
-    ];
+    const estados = ESTADOS;
 
     const { data: expediente, loading, error } =  useFetch(() => obtenerExpedientePorId(id), [id]);
     const { data: tramitesData } = useFetch(() => obtenerTramites(id), [id]);
@@ -83,7 +78,7 @@ function ExpedienteDetalle(){
                     {expediente && (
                     <div className="container-expediente">
                         <p><strong>Caratula: </strong>{expediente.caratula}</p>
-                        <p><strong>Estado: </strong>{expediente.estado}</p>
+                        <p><strong>Estado: </strong><span className={`badge badge-${expediente.estado}`}>{ETIQUETAS_ESTADO[expediente.estado] ?? expediente.estado}</span></p>
                         <p><strong>Fecha de creacion: </strong>{" "} {new Date(expediente.fechaCreacion).toLocaleDateString()}</p>
                         <p><strong>Ultima modificacion: </strong>{" "}{new Date(expediente.fechaUltimaModificacion).toLocaleDateString()}</p>
                     </div>
@@ -103,7 +98,7 @@ function ExpedienteDetalle(){
                                 >
                                 <div className="timeline-dot"></div>
                                     <span>
-                                        {estado}
+                                        {ETIQUETAS_ESTADO[estado]}
                                     </span>
                                 </div>
 
@@ -124,8 +119,8 @@ function ExpedienteDetalle(){
         </div>
 
         <div className="acciones-expediente">
-            <Button texto="Modificar" onClick={() => handleModificarExpediente()}></Button>
-            <Button texto="Eliminar" onClick={() => handleEliminarExpediente(id)}></Button>
+            <Button className="btn-secondary" texto="Modificar" onClick={() => handleModificarExpediente()}></Button>
+            <Button className="btn-danger" texto="Eliminar" onClick={() => handleEliminarExpediente(id)}></Button>
         </div>
             <div className="tramites-container">
                 <h2>Trámites</h2>

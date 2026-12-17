@@ -9,6 +9,10 @@ function Dashboard(){
     return(
     <>
         <h1>Bienvenido, {name} </h1>
+
+        <div classname="tarjeta">
+            
+        </div>
     </>
     );
 }

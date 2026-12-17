@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { modificarDatos }from "../../services/usuarioService";
 import { obtenerMisDatos } from "../../services/usuarioService"
+import "./MiPerfil.css";
 
 function MiPerfil(){
     const navigate = useNavigate();
