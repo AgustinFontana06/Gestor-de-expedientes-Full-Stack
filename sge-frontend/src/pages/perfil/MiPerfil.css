@@ -1,13 +1,18 @@
-/* ============================================================
-   Mi perfil
-   NUEVO archivo: agregá  import "./MiPerfil.css";  en MiPerfil.jsx
-   ============================================================ */
+.divisor{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
 
 .modificardatos {
   display: flex;
   flex-direction: column;
   gap: 14px;
   max-width: 520px;
+  width: 100%;
+  box-sizing: border-box;
   padding: 28px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -40,8 +45,46 @@
 
 /* Cerrar sesión: discreto, separado de la tarjeta */
 .log-out {
+  grid-column: 1;
+  grid-row: 2;
   max-width: 520px;
-  margin-top: 16px;
+  margin-top: 0;
+}
+
+.enviarFormulario {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  max-width: 520px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.enviarFormulario h3 {
+  margin: 0 0 16px;
+}
+
+.enviarFormulario form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.enviarFormulario textarea {
+  width: 100%;
+  min-height: 160px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
 }
 
 .log-out button {
@@ -54,4 +97,17 @@
   background: var(--danger-soft);
   color: var(--danger-text);
   border-color: var(--danger);
+}
+
+@media (max-width: 760px) {
+  .divisor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modificardatos,
+  .log-out,
+  .enviarFormulario {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }

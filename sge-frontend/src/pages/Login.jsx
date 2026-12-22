@@ -1,6 +1,7 @@
 //importar componentes para crear la pagina
 import Input from "../components/Input";
 import Button from "../components/Button";
+import Notificacion from "../components/Notificacion";
 import "./Login.css";
 //importar componentes para su funcionalidad
 import { useState } from "react";
@@ -13,6 +14,7 @@ function Login(){
     //se crean los estados para almacenar los valores con value y onChange
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [mensaje, setMensaje] = useState(null);
 
 
     //uso de fetch: funcion que se utiliza de js para hacer peticiones http
@@ -21,6 +23,7 @@ function Login(){
 
     //funcion que realiza una peticion y devuelve un objeto respuesta
     async function handleLogin(){
+        setMensaje(null);
         try{
             const respuesta = await login(email, password);
             localStorage.setItem("token", respuesta.token);
@@ -34,7 +37,7 @@ function Login(){
             navigate("/dashboard");
         }
         catch(error){
-            alert(error.message);
+            setMensaje({ tipo: "error", texto: error.message });
         }
     }
 
@@ -50,6 +53,7 @@ function Login(){
                 <h1>LOGIN</h1>
                 <Input value={email} onChange={(e) => setEmail(e.target.value)} type = "email" placeholder = "email"></Input>
                 <Input value={password} onChange={(e) => setPassword(e.target.value)} type = "password" placeholder = "password"></Input>
+                <Notificacion mensaje={mensaje} />
                 <Button texto = "Login" onClick={handleLogin}></Button>
                 <Button texto = "Forgot password"></Button>
             </div>

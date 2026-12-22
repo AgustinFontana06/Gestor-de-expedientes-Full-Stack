@@ -1,184 +1,418 @@
+
 import { useNavigate, useParams } from "react-router-dom";
-import { obtenerExpedientePorId } from "../../services/expedienteService";
-import { obtenerTramites } from "../../services/tramiteService";
-import { eliminarExpediente } from "../../services/expedienteService";
-import { useState, Fragment } from "react";
-import { agregarTramite } from "../../services/tramiteService";
-import  useFetch from "../../hooks/useFetch";
+import { useState, useEffect, Fragment } from "react";
+
+import {
+    obtenerExpedientePorId,
+    eliminarExpediente
+} from "../../services/expedienteService";
+
+import {
+    obtenerTramites,
+    agregarTramite
+} from "../../services/tramiteService";
+
+import useFetch from "../../hooks/useFetch";
 import Button from "../../components/Button";
 import Input from "../../components/Input";
+import Notificacion from "../../components/Notificacion";
+
 import "./ExpedienteDetalle.css";
 import { ESTADOS, ETIQUETAS_ESTADO } from "../../utils/estados";
 
-function ExpedienteDetalle(){
+// Traducción de las etiquetas para mostrarlas en pantalla.
+const ETIQUETAS_TRAMITE = {
+    EscritoPresentado: "Escrito presentado",
+    PaseAEstudio: "Pase a estudio",
+    Despacho: "Despacho",
+    Resolucion: "Resolución",
+    Notificacion: "Notificación",
+    PaseAlArchivo: "Pase al archivo"
+};
+
+function ExpedienteDetalle() {
 
     const { id } = useParams();
     const navigate = useNavigate();
+
     const [contenido, setContenido] = useState("");
+    const [etiqueta, setEtiqueta] = useState("");
+    const [tramites, setTramites] = useState([]);
+
+    const [expedienteActual, setExpedienteActual] = useState(null);
+
+    const [mensajeTramite, setMensajeTramite] = useState(null);
+    const [mensajeEliminar, setMensajeEliminar] = useState(null);
 
     const estados = ESTADOS;
 
-    const { data: expediente, loading, error } =  useFetch(() => obtenerExpedientePorId(id), [id]);
-    const { data: tramitesData } = useFetch(() => obtenerTramites(id), [id]);
-    const tramites = tramitesData?.tramites ?? []; 
-        
+    const {
+        data: expediente,
+        loading,
+        error
+    } = useFetch(() => obtenerExpedientePorId(id), [id]);
 
+    const {
+        data: tramitesData
+    } = useFetch(() => obtenerTramites(id), [id]);
 
-    async function handleAgregarTramite(){
-        try{
-            await agregarTramite(id, contenido);            
+    // Cargar el expediente inicialmente.
+    useEffect(() => {
+        if (expediente) {
+            setExpedienteActual(expediente);
+        }
+    }, [expediente]);
+
+    // Cargar los trámites inicialmente.
+    useEffect(() => {
+        if (tramitesData) {
+            setTramites(tramitesData.tramites ?? []);
+        }
+    }, [tramitesData]);
+
+    // Agregar un nuevo trámite.
+    async function handleAgregarTramite() {
+
+        setMensajeTramite(null);
+
+        if (!contenido.trim()) {
+            setMensajeTramite({
+                tipo: "error",
+                texto: "El contenido del trámite no puede estar vacío."
+            });
+            return;
+        }
+
+        try {
+
+            const etiquetaSeleccionada = etiqueta || "EscritoPresentado";
+
+            // Enviar el nuevo trámite al backend.
+            await agregarTramite(
+                id,
+                contenido,
+                etiquetaSeleccionada
+            );
+
+            // Limpiar los campos.
             setContenido("");
-            window.location.reload();
-        }
-        catch(error){
-            alert(error.message);
+            setEtiqueta("");
+
+            // Volver a consultar los trámites.
+            const tramitesActualizados = await obtenerTramites(id);
+
+            setTramites(tramitesActualizados.tramites ?? []);
+
+            // Volver a consultar el expediente.
+            // El backend ya habrá actualizado su estado.
+            const expedienteActualizado = await obtenerExpedientePorId(id);
+
+            setExpedienteActual(expedienteActualizado);
+
+            setMensajeTramite({
+                tipo: "success",
+                texto: `Trámite agregado con la etiqueta ${
+                    ETIQUETAS_TRAMITE[etiquetaSeleccionada]
+                }.`
+            });
+
+        } catch (error) {
+
+            setMensajeTramite({
+                tipo: "error",
+                texto: error.message
+            });
+
         }
     }
 
-    async function handleVerTramite(id){
-        navigate(`/tramites/${id}`);
+    function handleVerTramite(idTramite) {
+        navigate(`/tramites/${idTramite}`);
     }
 
-    async function handleModificarExpediente(){
+    function handleModificarExpediente() {
         navigate(`/expedientes/${id}/modificar`);
     }
 
+    async function handleEliminarExpediente() {
 
-    async function handleEliminarExpediente(id){
-            const confirmar = window.confirm("Estas seguro de eliminar el expediente?");
-            if(!confirmar){
-                return;
-            }
+        const confirmar = window.confirm(
+            "¿Estás seguro de eliminar el expediente?"
+        );
 
-            //el endpoint se encarga de toda la logica del delete, por lo tanto solo hay que usar volver a la tabla de expedientes,
-            //como todo esto esta dentro del use effect, cada vez que se recarga o se redirige a la parte de expedientes, cada handle
-            //se vuelve a cargar, por lo que el handle de cargarExpediente() se carga nuevamente sin el expediente eliminado, esto
-            //evita tener que hacer un setExpedientes()
+        if (!confirmar) return;
 
-            try{
-                await eliminarExpediente(id);
-                navigate("/expedientes");
-            } catch (error) {
-                alert(error.message)
-            }
+        setMensajeEliminar(null);
+
+        try {
+
+            await eliminarExpediente(id);
+            navigate("/expedientes");
+
+        } catch (error) {
+
+            setMensajeEliminar({
+                tipo: "error",
+                texto: error.message
+            });
+
         }
+    }
 
-    //mientras se carguen los datos
-    if(loading) return <p>Cargando...</p>
-    if(error) return <p>Error: {error}</p>
+    if (loading) return <p>Cargando...</p>;
 
-    const estadoActual = estados.indexOf(expediente.estado);
+    if (error) {
+        return (
+            <Notificacion
+                mensaje={{ tipo: "error", texto: error }}
+            />
+        );
+    }
 
-    return(
+    if (!expedienteActual) return <p>Cargando expediente...</p>;
+
+    // Estado actualizado del expediente.
+    const estadoActual = estados.indexOf(expedienteActual.estado);
+
+    return (
         <>
-        <div className="expediente-detalle">
-            <h1>Detalle del Expediente</h1>   
-            <div className="detalle-superior">
-                <div className="container-expediente">
-                    {expediente && (
-                    <div className="container-expediente">
-                        <p><strong>Caratula: </strong>{expediente.caratula}</p>
-                        <p><strong>Estado: </strong><span className={`badge badge-${expediente.estado}`}>{ETIQUETAS_ESTADO[expediente.estado] ?? expediente.estado}</span></p>
-                        <p><strong>Fecha de creacion: </strong>{" "} {new Date(expediente.fechaCreacion).toLocaleDateString()}</p>
-                        <p><strong>Ultima modificacion: </strong>{" "}{new Date(expediente.fechaUltimaModificacion).toLocaleDateString()}</p>
-                    </div>
-                    )}
-                </div>
-                <div className="estado-expediente">
-                <h2>Estado del expediente</h2>
-                    <div className="timeline">
-                        {estados.map((estado, index) => (
-                            <Fragment key={estado}>
-                                <div
-                                    className={`timeline-item ${
-                                        index <= estadoActual
-                                            ? "activo"
-                                            : ""
-                                    }`}
-                                >
-                                <div className="timeline-dot"></div>
-                                    <span>
-                                        {ETIQUETAS_ESTADO[estado]}
-                                    </span>
-                                </div>
+            <div className="expediente-detalle">
 
-                                {/* Línea entre los puntos */}
-                                {index < estados.length - 1 && (
+                <h1>Detalle del Expediente</h1>
+
+                <div className="detalle-superior">
+
+                    <div className="container-expediente">
+
+                        <p>
+                            <strong>Carátula: </strong>
+                            {expedienteActual.caratula}
+                        </p>
+
+                        <p>
+                            <strong>Estado: </strong>
+
+                            <span className={`badge badge-${expedienteActual.estado}`}>
+                                {ETIQUETAS_ESTADO[expedienteActual.estado]
+                                    ?? expedienteActual.estado}
+                            </span>
+                        </p>
+
+                        <p>
+                            <strong>Fecha de creación: </strong>
+                            {new Date(
+                                expedienteActual.fechaCreacion
+                            ).toLocaleDateString()}
+                        </p>
+
+                        <p>
+                            <strong>Última modificación: </strong>
+                            {new Date(
+                                expedienteActual.fechaUltimaModificacion
+                            ).toLocaleDateString()}
+                        </p>
+
+                    </div>
+
+                    <div className="estado-expediente">
+
+                        <h2>Estado del expediente</h2>
+
+                        <div className="timeline">
+
+                            {estados.map((estado, index) => (
+
+                                <Fragment key={estado}>
+
                                     <div
-                                        className={`timeline-line ${
-                                            index < estadoActual
-                                                ? "linea-activa"
+                                        className={`timeline-item ${
+                                            index <= estadoActual
+                                                ? "activo"
                                                 : ""
                                         }`}
-                                    ></div>
-                                )}
-                            </Fragment>
-                        ))}
-                    </div>
-                </div>
-        </div>
+                                    >
 
-        <div className="acciones-expediente">
-            <Button className="btn-secondary" texto="Modificar" onClick={() => handleModificarExpediente()}></Button>
-            <Button className="btn-danger" texto="Eliminar" onClick={() => handleEliminarExpediente(id)}></Button>
-        </div>
-            <div className="tramites-container">
-                <h2>Trámites</h2>
-                {tramites.length === 0 ? (
-                    <p>
-                        Este expediente no tiene trámites.
-                    </p>
-                ) : (
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Etiqueta</th>
-                                <th>Contenido</th>
-                                <th>Fecha de creación</th>
-                                <th>Última modificación</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
+                                        <div className="timeline-dot"></div>
 
-                        <tbody>
-                            {tramites.map(t => (
-                                <tr key={t.id}>
-                                    <td>
-                                        {t.etiqueta}
-                                    </td>
-                                    <td>
-                                        {t.contenido.texto}
-                                    </td>
-                                    <td>
-                                        {new Date(
-                                            t.fechaCreacion
-                                        ).toLocaleDateString()}
-                                    </td>
-                                    <td>
-                                        {new Date(
-                                            t.fechaUltimaModificacion
-                                        ).toLocaleDateString()}
-                                    </td>
-                                    <td>
-                                        <Button texto="Ver"onClick={() => handleVerTramite(t.id)} >    
-                                        </Button>
-                                    </td>
-                                </tr>
+                                        <span>
+                                            {ETIQUETAS_ESTADO[estado]}
+                                        </span>
+
+                                    </div>
+
+                                    {index < estados.length - 1 && (
+
+                                        <div
+                                            className={`timeline-line ${
+                                                index < estadoActual
+                                                    ? "linea-activa"
+                                                    : ""
+                                            }`}
+                                        ></div>
+
+                                    )}
+
+                                </Fragment>
+
                             ))}
-                        </tbody>
-                    </table>
-                )}
-            </div>
-            
-            <div className="inputs">
-            <h2>Contenido</h2><Input className="input" value={contenido} onChange={(e) => setContenido(e.target.value)}></Input>        
-            <Button texto="Agregar Tramite" onClick={handleAgregarTramite}></Button>
-            </div>
 
-        </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div className="acciones-expediente">
+
+                    <Button
+                        className="btn-secondary"
+                        texto="Modificar"
+                        onClick={handleModificarExpediente}
+                    />
+
+                    <Button
+                        className="btn-danger"
+                        texto="Eliminar"
+                        onClick={handleEliminarExpediente}
+                    />
+
+                </div>
+
+                <Notificacion mensaje={mensajeEliminar} />
+
+                {/* LISTADO DE TRÁMITES */}
+
+                <div className="tramites-container">
+
+                    <h2>Trámites</h2>
+
+                    {tramites.length === 0 ? (
+
+                        <p>
+                            Este expediente no tiene trámites.
+                        </p>
+
+                    ) : (
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Etiqueta</th>
+                                    <th>Contenido</th>
+                                    <th>Fecha de creación</th>
+                                    <th>Última modificación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {tramites.map(t => (
+
+                                    <tr key={t.id}>
+
+                                        <td>
+                                            {ETIQUETAS_TRAMITE[t.etiqueta]
+                                                ?? t.etiqueta}
+                                        </td>
+
+                                        <td>
+                                            {t.contenido.texto}
+                                        </td>
+
+                                        <td>
+                                            {new Date(
+                                                t.fechaCreacion
+                                            ).toLocaleDateString()}
+                                        </td>
+
+                                        <td>
+                                            {new Date(
+                                                t.fechaUltimaModificacion
+                                            ).toLocaleDateString()}
+                                        </td>
+
+                                        <td>
+                                            <Button
+                                                texto="Ver"
+                                                onClick={() => handleVerTramite(t.id)}
+                                            />
+                                        </td>
+
+                                    </tr>
+
+                                ))}
+
+                            </tbody>
+
+                        </table>
+
+                    )}
+
+                </div>
+
+                {/* FORMULARIO PARA AGREGAR TRÁMITES */}
+
+                <div className="inputs">
+
+                    <h2>Etiqueta</h2>
+
+                    <select
+                        value={etiqueta}
+                        onChange={(e) => setEtiqueta(e.target.value)}
+                    >
+
+                        <option value="">
+                            Seleccionar etiqueta (predeterminada: Escrito presentado)
+                        </option>
+
+                        <option value="EscritoPresentado">
+                            Escrito presentado
+                        </option>
+
+                        <option value="PaseAEstudio">
+                            Pase a estudio
+                        </option>
+
+                        <option value="Despacho">
+                            Despacho
+                        </option>
+
+                        <option value="Resolucion">
+                            Resolución
+                        </option>
+
+                        <option value="Notificacion">
+                            Notificación
+                        </option>
+
+                        <option value="PaseAlArchivo">
+                            Pase al archivo
+                        </option>
+
+                    </select>
+
+                    <h2>Contenido</h2>
+
+                    <Input
+                        className="input"
+                        value={contenido}
+                        onChange={(e) => setContenido(e.target.value)}
+                    />
+
+                    <Notificacion mensaje={mensajeTramite} />
+
+                    <Button
+                        texto="Agregar trámite"
+                        onClick={handleAgregarTramite}
+                    />
+
+                </div>
+
+            </div>
         </>
     );
-
 }
 
 export default ExpedienteDetalle;

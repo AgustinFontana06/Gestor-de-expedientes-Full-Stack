@@ -1,5 +1,6 @@
 import Button from "../../components/Button";
 import Input from "../../components/Input";
+import Notificacion from "../../components/Notificacion";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { eliminarUsuario } from "../../services/usuarioService";
@@ -14,7 +15,9 @@ function UsuarioDetalle(){
     const [permisosAgregar, setPermisosAgregar] = useState([]);
     const [permisosEliminar, setPermisosEliminar] = useState([]);
     const [usuario, setUsuario] = useState(null);
-    const [mensaje, setMensaje] = useState(null);
+    const [mensajeGeneral, setMensajeGeneral] = useState(null);
+    const [mensajeAgregar, setMensajeAgregar] = useState(null);
+    const [mensajeEliminar, setMensajeEliminar] = useState(null);
     const navigate = useNavigate();
 
     const listaPermisos = [
@@ -29,12 +32,14 @@ function UsuarioDetalle(){
     //esta funcion configura la funcionalidad general de los checboxes
     function handleCheckboxChange(permiso, tipo) {
         if ( tipo === "agregar"){
+            setMensajeAgregar(null);
             if(permisosAgregar.includes(permiso)){
                 setPermisosAgregar(permisosAgregar.filter(p => p !== permiso));
             } else {
                 setPermisosAgregar([...permisosAgregar, permiso]);
             }
         } else {
+            setMensajeEliminar(null);
             if (permisosEliminar.includes(permiso)){
                 setPermisosEliminar(permisosEliminar.filter(p => p !== permiso));
             } else {
@@ -44,32 +49,44 @@ function UsuarioDetalle(){
     }
 
     async function handleAgregarPermisos(){
-        if(permisosAgregar.length == 0){
-            setMensaje({ tipo: "error", texto: error.message });
+        setMensajeAgregar(null);
+        if(permisosAgregar.length === 0){
+            setMensajeAgregar({ tipo: "error", texto: "Selecciona al menos un permiso para agregar." });
             return;
         }
 
         try{
             await agregarPermisos(id, permisosAgregar);
-            alert("permisos agregados correctamente");
+            setUsuario(usuarioActual => ({
+                ...usuarioActual,
+                permisos: [...new Set([...(usuarioActual.permisos ?? []), ...permisosAgregar])]
+            }));
             setPermisosAgregar([]);
+            setMensajeAgregar({ tipo: "success", texto: "Permisos agregados correctamente." });
         } catch (error){
-            alert(error.message);
+            setMensajeAgregar({ tipo: "error", texto: error.message });
         }
     }
 
     async function handleEliminarPermisos(){
-        if(permisosEliminar.length == 0){
-            alert("Selecciona al menos un permiso para eliminar");
+        setMensajeEliminar(null);
+        if(permisosEliminar.length === 0){
+            setMensajeEliminar({ tipo: "error", texto: "Selecciona al menos un permiso para eliminar." });
             return;
         }
 
         try{
             await eliminarPermisos(id, permisosEliminar);
-            alert("permisos borrados correctamente");
+            setUsuario(usuarioActual => ({
+                ...usuarioActual,
+                permisos: (usuarioActual.permisos ?? []).filter(
+                    permiso => !permisosEliminar.includes(permiso)
+                )
+            }));
             setPermisosEliminar([]);
+            setMensajeEliminar({ tipo: "success", texto: "Permisos eliminados correctamente." });
         } catch (error){
-            alert(error.message);
+            setMensajeEliminar({ tipo: "error", texto: error.message });
         }
     }
 
@@ -82,12 +99,12 @@ function UsuarioDetalle(){
             return;
         }
         
-        
+        setMensajeGeneral(null);
         try{
             await eliminarUsuario(id);
             navigate("/usuarios");
         } catch (error) {
-            alert(error.message)
+            setMensajeGeneral({ tipo: "error", texto: error.message });
         }
     }
 
@@ -99,23 +116,23 @@ function UsuarioDetalle(){
                 console.log(response);
                 setUsuario(response);
             } catch (error) {
-                alert(error.message);
+                setMensajeGeneral({ tipo: "error", texto: error.message });
             }
         }
 
         cargarUsuario();
     }, [id]);
 
-    if(!usuario) return <p>Cargando usuario...</p>
+    if(!usuario) {
+        return (
+            <>
+                {mensajeGeneral ? <Notificacion mensaje={mensajeGeneral} /> : <p>Cargando usuario...</p>}
+            </>
+        );
+    }
 
     return(
         <>
-            {mensaje && (
-                <div className={`notificacion ${mensaje.tipo}`}>
-                    {mensaje.texto}
-                </div>
-            )}
-
             <div className="usuario-container">
                 <h1>Detalle del usuario</h1>
                 <div className="usuario-info">
@@ -126,13 +143,7 @@ function UsuarioDetalle(){
                 </div>
 
                 <Button texto="Eliminar usuario" onClick={() => handleEliminarUsuario(id)}></Button>
-
-
-
-
-
-
-
+                <Notificacion mensaje={mensajeGeneral} />
 
                 <div className="agregar-permisos">
                     <h3>Agregar permisos</h3>
@@ -144,6 +155,7 @@ function UsuarioDetalle(){
                             </label>
                         </div>
                     ))}
+                    <Notificacion mensaje={mensajeAgregar} />
                     <Button texto="agregar permisos" onClick={handleAgregarPermisos}></Button>
                 </div>
 
@@ -157,6 +169,7 @@ function UsuarioDetalle(){
                             </label>
                         </div>
                     ))}
+                    <Notificacion mensaje={mensajeEliminar} />
                     <Button texto="eliminar permisos" onClick={handleEliminarPermisos}></Button>
                 </div>
 

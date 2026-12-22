@@ -6,11 +6,12 @@ using SGE.Dominio.Abstracciones;
 
 public class Expediente : Entidad
 {
-    public Caratula Caratula {get; private set;} = new Caratula ("vacio");
+    public Caratula Caratula {get; private set;} = new Caratula("vacio");
     public DateTime FechaCreacion {get; private set;}
     public DateTime FechaUltimaModificacion {get; private set;}
     public Guid UsuarioUltimoCambio {get; private set;}
     public EstadoExpediente Estado {get; private set;}
+    public Guid UsuarioCreadorId {get; private set;}
 
     public Expediente(Caratula caratula, Guid idUsuario)
     {   
@@ -20,6 +21,7 @@ public class Expediente : Entidad
         }
 
         UsuarioUltimoCambio = idUsuario;
+        UsuarioCreadorId = idUsuario;
         Caratula = caratula;
         FechaCreacion = DateTime.Now;
         FechaUltimaModificacion = FechaCreacion;
@@ -27,7 +29,7 @@ public class Expediente : Entidad
     }
 
     protected Expediente () {}
-    private Expediente(Guid id, Caratula caratula, DateTime fechaCreacion, DateTime fechaUltimaModificacion, Guid usuarioUltimoCambio, EstadoExpediente estado)
+    private Expediente(Guid id, Caratula caratula, DateTime fechaCreacion, DateTime fechaUltimaModificacion, Guid usuarioUltimoCambio, EstadoExpediente estado, Guid usuarioCreadorId)
     {
         if(fechaUltimaModificacion < fechaCreacion)
         {
@@ -39,6 +41,7 @@ public class Expediente : Entidad
         FechaUltimaModificacion = fechaUltimaModificacion;
         UsuarioUltimoCambio = usuarioUltimoCambio;
         Estado = estado;
+        UsuarioCreadorId = usuarioCreadorId;
     }   
     
 
@@ -83,6 +86,11 @@ public class Expediente : Entidad
                     break;
                 case EtiquetaTramite.PaseAlArchivo:
                     nuevoEstado = EstadoExpediente.Finalizado;
+                    break;
+                case EtiquetaTramite.EscritoPresentado:
+                case EtiquetaTramite.Despacho:
+                case EtiquetaTramite.Notificacion:
+                    nuevoEstado = Estado;
                     break;
                 default:
                     nuevoEstado = Estado;

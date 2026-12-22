@@ -77,6 +77,8 @@ app.MapScalarApiReference();
 app.MapUsuariosEndpoints();
 app.MapExpedientesEndpoints();
 app.MapTramitesEndpoints();
+app.MapEstadisticasEndpoints();
+app.MapOpinionesEndpoints();
 
 app.MapGet("/", () => "¡La API está funcionando correctamente!");
 

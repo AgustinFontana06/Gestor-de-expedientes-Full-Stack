@@ -13,6 +13,7 @@
   height: 64px;
   /* alinea el contenido de la barra con el ancho de <main> */
   padding-inline: max(24px, calc((100% - 1080px) / 2 + 24px));
+  padding-right: max(150px, calc((100% - 1080px) / 2 + 150px));
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
@@ -55,7 +56,8 @@
 
 @media (max-width: 640px) {
   .navbar {
-    padding-inline: 12px;
+    padding-left: 12px;
+    padding-right: 150px;
     overflow-x: auto;
   }
 

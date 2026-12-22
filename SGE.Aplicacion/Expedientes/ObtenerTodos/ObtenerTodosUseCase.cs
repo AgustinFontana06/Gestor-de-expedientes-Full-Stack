@@ -17,7 +17,8 @@ public class ObtenerTodosUseCase(IExpedienteRepository repositorio)
             e.Estado,
             e.FechaCreacion,
             e.FechaUltimaModificacion,
-            e.UsuarioUltimoCambio
+            e.UsuarioUltimoCambio,
+            e.UsuarioCreadorId
         ));
 
         //envio toda la lista de dtos

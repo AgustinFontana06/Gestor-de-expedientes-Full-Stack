@@ -1,6 +1,7 @@
 //importar componentes para crear la pagina
 import Input from "../../components/Input";
 import Button from "../../components/Button";
+import Notificacion from "../../components/Notificacion";
 import "./ModificarExpediente.css";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -11,8 +12,10 @@ function ModificarExpediente(){
     const { id } = useParams();
     const[caratula, setCaratula] = useState("");
     const[estado, setEstado] = useState("");
+    const[mensaje, setMensaje] = useState(null);
 
     async function handleModificar(){
+        setMensaje(null);
         try{            
             if(caratula != ""){
                 await modificarCaratula(id, caratula);
@@ -22,7 +25,7 @@ function ModificarExpediente(){
             }
             navigate(`/expedientes/${id}`);
         } catch (error){
-            alert(error.message);
+            setMensaje({ tipo: "error", texto: error.message });
         }
     }
 
@@ -42,6 +45,7 @@ function ModificarExpediente(){
                     <option value="EnNotificacion">En notificación</option>
                     <option value="Finalizado">Finalizado</option>
                 </select>
+                <Notificacion mensaje={mensaje} />
                 <Button texto = "Modificar" onClick={handleModificar}></Button>
             </div>
         </div>

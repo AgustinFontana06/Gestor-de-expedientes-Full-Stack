@@ -1,5 +1,6 @@
 import Input from "../components/Input";
 import Button from "../components/Button";
+import Notificacion from "../components/Notificacion";
 import "./Register.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -12,8 +13,10 @@ function Register(){
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [mensaje, setMensaje] = useState(null);
 
     async function handleRegister(){
+        setMensaje(null);
             try{
                 const respuesta = await register(nombre, email, password);
                 if(respuesta){
@@ -21,7 +24,7 @@ function Register(){
                 }
             }
             catch(error){
-                alert(error.message);
+                setMensaje({ tipo: "error", texto: error.message });
             }
         }
 
@@ -33,6 +36,7 @@ function Register(){
                 <Input value={nombre} onChange={(e) => setNombre(e.target.value)} type = "name" placeholder = "name"></Input>
                 <Input value={email} onChange={(e) => setEmail(e.target.value)} type = "email" placeholder = "email"></Input>
                 <Input value={password} onChange={(e) => setPassword(e.target.value)} type = "password" placeholder = "password"></Input>
+                <Notificacion mensaje={mensaje} />
                 <Button texto = "Sign up" onClick={handleRegister}></Button>
             </div>
         </div>

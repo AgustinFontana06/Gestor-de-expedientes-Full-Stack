@@ -9,7 +9,8 @@ public record ExpedienteResumen(
     EstadoExpediente Estado,
     DateTime FechaCreacion,
     DateTime FechaUltimaModificacion,
-    Guid UsuarioUltimoCambio
+    Guid UsuarioUltimoCambio,
+    Guid UsuarioCreadorId
 );
 
 public record class ObtenerTodosResponse(IEnumerable<ExpedienteResumen> Expedientes);

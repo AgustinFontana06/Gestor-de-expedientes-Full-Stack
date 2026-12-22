@@ -14,6 +14,22 @@ public class ModificarMisDatosUseCase(IUsuarioRepository usuarioRepository, IUni
             throw new EntidadNoEncontradaException("Usuario no encontrado");
         }
 
+        if (string.IsNullOrEmpty(request.nombre))
+        {
+            throw new ArgumentException("el nombre no puede estar vacio");
+        }
+
+        if (string.IsNullOrEmpty(request.email))
+        {
+            throw new ArgumentException("el mail no puede estar vacio");
+        }
+
+
+        if (string.IsNullOrEmpty(request.contraseña))
+        {
+            throw new ArgumentException("la contraseña no puede estar vacia");
+        }
+        
         usuario.ModificarDatos(request.nombre, DireccionEmail.Parse(request.email), hashService.Hash(request.contraseña));
 
         usuarioRepository.Modificar(usuario);

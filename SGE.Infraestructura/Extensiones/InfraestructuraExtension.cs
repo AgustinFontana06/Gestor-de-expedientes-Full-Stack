@@ -9,6 +9,7 @@ using SGE.Infraestructura.Autorizaciones;
 using SGE.Infraestructura.Usuarios;
 using SGE.Infraestructura.UDT;
 using SGE.Infraestructura.ServicioHash;
+using SGE.Infraestructura.Mail;
 
 namespace SGE.Infraestructura.Extensiones;
 
@@ -27,6 +28,7 @@ public static class InfreaestructuraExtension
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IAutorizacionService, AutorizacionService>();
         services.AddScoped<IHashService, HashService>();
+        services.AddScoped<IEmailService, EmailService>();
 
         return services;
     }

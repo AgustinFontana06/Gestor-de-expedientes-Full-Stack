@@ -23,7 +23,7 @@ public class AgregarTramiteUseCase(ITramiteRepository repositorio, IActualizacio
         }
 
         var contenido = new ContenidoTramite(request.contenidoText);
-        var tramite = new Tramite(expedienteId, contenido,idUsuario);
+        var tramite = new Tramite(expedienteId, request.Etiqueta, contenido, idUsuario);
         //llamamos al servicio por si hay que cambiar automaticamente el state del expediente.
         repositorio.Agregar(tramite);
         udt.Guardar(); //se guarda antes porque en actualizacionEstado se busca en la base de datos en expediente a actualizar

@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  background: linear-gradient(180deg, #f4f6f9 0%, #e9eff5 100%);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--primary-soft) 100%);
 }
 
 .home-card {

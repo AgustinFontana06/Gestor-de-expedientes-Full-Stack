@@ -23,6 +23,7 @@ public class ObtenerPorIdUseCase(IExpedienteRepository repositorioExpediente, IT
             expediente.FechaCreacion,
             expediente.FechaUltimaModificacion,
             expediente.UsuarioUltimoCambio,
+            expediente.UsuarioCreadorId,
             tramites
         );
     }

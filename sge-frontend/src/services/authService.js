@@ -42,8 +42,7 @@ export async function login(email, password){
 
 export async function register(nombre, email, password){
     if(!password){
-        alert("la password es obligatoria");
-        return
+        throw new Error("La contraseña es obligatoria.");
     }
     const response = await apiFetch(
         "/api/register",

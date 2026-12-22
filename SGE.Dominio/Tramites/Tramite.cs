@@ -12,7 +12,7 @@ public class Tramite : Entidad
     public DateTime FechaUltimaModificacion {get; private set;}
     public Guid UsuarioUltimoCambio {get; private set;}
 
-    public Tramite(Guid idExpediente, ContenidoTramite contenido, Guid usuarioUltimoCambio)
+    public Tramite(Guid idExpediente, EtiquetaTramite etiqueta, ContenidoTramite contenido, Guid usuarioUltimoCambio)
     {
         if(idExpediente == Guid.Empty)
         {
@@ -20,7 +20,7 @@ public class Tramite : Entidad
         }
 
         ExpedienteId = idExpediente;
-        Etiqueta = EtiquetaTramite.EscritoPresentado;
+        Etiqueta = etiqueta;
         Contenido = contenido;
         FechaCreacion = DateTime.Now;
         FechaUltimaModificacion = FechaCreacion;
@@ -51,6 +51,16 @@ public class Tramite : Entidad
             throw new DominioException("El id no puede estar vacio");
         }
         Contenido = nuevoContenido;
+        RegistrarCambio(idUsuario);
+    }
+
+    public void ModificarEtiqueta(EtiquetaTramite etiqueta, Guid idUsuario)
+    {
+        if(idUsuario == Guid.Empty)
+        {
+            throw new DominioException("El id no puede estar vacio");
+        }
+        Etiqueta = etiqueta;
         RegistrarCambio(idUsuario);
     }
 

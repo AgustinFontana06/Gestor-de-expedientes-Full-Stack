@@ -61,7 +61,7 @@ export async function eliminarTramite(id){
     }
 }
 
-export async function agregarTramite(expedienteId, text){
+export async function agregarTramite(expedienteId, text, etiqueta){
     const response = await apiFetch(
         `/tramites/agregar-tramite/${expedienteId}`,
         {
@@ -70,7 +70,8 @@ export async function agregarTramite(expedienteId, text){
                 "Content-Type" : "application/json"
             },
             body: JSON.stringify({
-                contenidoText: text
+                contenidoText: text,
+                etiqueta: etiqueta
             }),
         },
         true

@@ -1,4 +1,5 @@
 import Button from "../../components/Button";
+import Notificacion from "../../components/Notificacion";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { obtenerUsuarios } from "../../services/usuarioService";
@@ -6,6 +7,7 @@ import { obtenerUsuarios } from "../../services/usuarioService";
 function Usuarios(){
 
     const [usuarios, setUsuarios] = useState([]);
+    const [mensaje, setMensaje] = useState(null);
 
     const navigate = useNavigate();
 
@@ -23,7 +25,7 @@ function Usuarios(){
 
                 setUsuarios(response.usuarios);
             } catch (error) {
-                alert(error.message);
+                setMensaje({ tipo: "error", texto: error.message });
             }
         }
 
@@ -33,6 +35,7 @@ function Usuarios(){
 
     return(
         <>
+            <Notificacion mensaje={mensaje} />
             <h2>Usuarios</h2>
             <table>
                 <thead>

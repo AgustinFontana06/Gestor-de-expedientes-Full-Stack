@@ -35,7 +35,8 @@ public class SgeContext : DbContext
         //le asignamos las relaciones, un expediente tiene muchos tramites
         //si se borra un expediente se borran sus tramites
         modelBuilder.Entity<Tramite>().HasOne<Expediente>().WithMany().HasForeignKey(t => t.ExpedienteId).OnDelete(DeleteBehavior.Cascade);
-    
+        modelBuilder.Entity<Expediente>().HasOne<Usuario>().WithMany().HasForeignKey(e => e.UsuarioCreadorId).OnDelete(DeleteBehavior.Restrict);
+
         //convertir el enumerativo de permisos en json para sqlite y viceversa
         modelBuilder.Entity<Usuario>().Property<List<Permiso>>("lista").HasConversion(
             v => JsonSerializer.Serialize(v, (JsonSerializerOptions?) null),

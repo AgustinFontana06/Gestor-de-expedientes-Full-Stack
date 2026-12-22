@@ -18,10 +18,12 @@ public class ActualizacionEstadoExpedienteService(IExpedienteRepository reposito
             throw new EntidadNoEncontradaException($"No se encontro el expediente con el id {ExpedienteId}");
         }
 
-        IEnumerable<Tramite> tramites = repositorioTramite.ObtenerPorExpedienteId(ExpedienteId);
-        Tramite? UltimoTramite = tramites.MaxBy(t => t.FechaCreacion);
+        Tramite? ultimoTramite = repositorioTramite
+            .ObtenerPorExpedienteId(ExpedienteId)
+            .OrderBy(tramite => tramite.FechaCreacion)
+            .LastOrDefault();
 
-        bool cambio = exp.ActualizarEstado(UltimoTramite?.Etiqueta, idUsuario);
+        bool cambio = exp.ActualizarEstado(ultimoTramite?.Etiqueta, idUsuario);
 
         if (cambio)
         {

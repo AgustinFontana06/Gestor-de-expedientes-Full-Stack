@@ -3,12 +3,14 @@ import { useNavigate, useParams } from "react-router-dom";
 import { obtenerTramite } from "../../services/tramiteService";
 import { eliminarTramite } from "../../services/tramiteService";
 import  Button  from "../../components/Button";
+import Notificacion from "../../components/Notificacion";
 import "./TramiteDetalle.css";
 
 function TramiteDetalle(){
     const { id } = useParams();
     const navigate = useNavigate();
     const[tramite, setTramite] = useState(null);
+    const[mensaje, setMensaje] = useState(null);
 
     async function handleModificarTramite(){
         navigate(`/tramites/${id}/modificar`);
@@ -22,12 +24,13 @@ function TramiteDetalle(){
         if(!confirmar){
             return;
         }
-            
+
+        setMensaje(null);
         try{
             await eliminarTramite(id);
             navigate(`/expedientes/${tramite.expedienteId}`);
         } catch (error) {
-            alert(error.message)
+            setMensaje({ tipo: "error", texto: error.message });
         }
     }
 
@@ -39,12 +42,18 @@ function TramiteDetalle(){
                 console.log("RESPUESTA: ", response);
                 setTramite(response);
             } catch(error) {
-                alert(error.message);
+                setMensaje({ tipo: "error", texto: error.message });
             }
         }
 
         cargarTramite();
     }, [id]);
+
+    if (!tramite) {
+        return mensaje
+            ? <Notificacion mensaje={mensaje} />
+            : <p>Cargando trámite...</p>;
+    }
 
     return(
         <>
@@ -62,6 +71,7 @@ function TramiteDetalle(){
                 </div>                
             </div>
             <Button className="btn-secondary" texto="Modificar" onClick={() => handleModificarTramite()}></Button>
+            <Notificacion mensaje={mensaje} />
             <Button className="btn-danger" texto="Eliminar" onClick={() => handleEliminarTramite()}></Button>
             </>
     );

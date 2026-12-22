@@ -15,8 +15,10 @@ using SGE.Aplicacion.Usuarios.Modificar;
 using SGE.Aplicacion.Usuarios.Admin; 
 using SGE.Aplicacion.Usuarios.Obtener;
 using SGE.Aplicacion.Abstracciones;
+using SGE.Aplicacion.Estadisticas;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using SGE.Aplicacion.Mail;
 
 
 namespace SGE.Aplicacion.Extensiones;
@@ -43,6 +45,8 @@ public static class AplicacionExtension
 
         //servicios
         services.AddScoped<IActualizacionEstadoExpedienteService, ActualizacionEstadoExpedienteService>();
+        services.AddScoped<ObtenerEstadisticasDashboardUseCase>();
+        services.AddScoped<EnviarOpinionUseCase>();
 
         //usuarios
         services.AddScoped<RegistrarUsuarioUseCase>();
