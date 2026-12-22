@@ -1,5 +1,5 @@
-# SGE — Sistema de Gestión de Expedientes
-## TP2 — Guía de prueba de endpoints desde Scalar
+# SGE — Sistema de Gestión de Expedientes completo
+## TP2 — Guía de prueba
 
 ---
 proyecto completo de la facultad sobre un gestor de expedientes utilizando arquitectura limpia (arquitectura por capas) garantizando un bajo acoplamiento entre dependencias y fuerte cohesion para cada funcionalidad, con servicio de API REST para levantar una api, el proyecto esta dividido en las siguientes capas:
